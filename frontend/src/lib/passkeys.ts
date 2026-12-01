@@ -2,7 +2,7 @@
 // @simplewebauthn/browser の薄いラッパー。サーバー（src/auth/webauthn.ts）が
 // 返す options は @simplewebauthn/server の generateRegistrationOptions() /
 // generateAuthenticationOptions() の戻り値そのままで、@simplewebauthn/browser
-// v13 の startRegistration/startAuthentication へ `{ optionsJSON }` として
+// v13 以降の startRegistration/startAuthentication へ `{ optionsJSON }` として
 // 渡せる形式になっている。
 
 import {

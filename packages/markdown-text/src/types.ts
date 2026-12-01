@@ -38,7 +38,9 @@ export interface MarkdownToken {
   markup: string;
   info: string;
   children: MarkdownToken[] | null;
-  attrs: [string, string][] | null;
+  /** Values are `string | number`: markdown-it stores some (e.g. an
+   * ordered list's `start`) as numbers, and its bundled types (15.x+) say so. */
+  attrs: [string, string | number][] | null;
   hidden: boolean;
   block: boolean;
   meta: unknown;

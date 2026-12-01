@@ -1,0 +1,32 @@
+xtctool build-time compatibility patch: import PyMuPDF as `pymupdf`, not `fitz`
+
+Applied by converter/Dockerfile with `git apply` after cloning xtctool at
+commit d7bff34ff835889e158ca8ff2253de06a3e825cf, before `pip install`.
+
+What: xtctool/utils/pdf.py does `import fitz`. Replaces it with
+`import pymupdf as fitz`, so every `fitz.*` reference below keeps working.
+
+Why: in PyMuPDF 2.x the `fitz` module is only a deprecated alias that emits a
+FutureWarning on import ("will be removed in future"). The warning would show
+up in the container log on every conversion process, and the alias will stop
+working in a later release. `pymupdf` is the same module under its real name,
+so behaviour is unchanged (verified by byte-comparing XTC output).
+
+License note: xtctool is upstream-licensed; this repo is AGPL-3.0-or-later.
+Keeping the modification as a patch applied at image build time keeps the
+modified Corresponding Source reproducible from this repo (Dockerfile +
+pinned commit + this patch).
+
+diff --git a/xtctool/utils/pdf.py b/xtctool/utils/pdf.py
+index 8b78b25..a61885c 100644
+--- a/xtctool/utils/pdf.py
++++ b/xtctool/utils/pdf.py
+@@ -1,7 +1,7 @@
+ """PDF to bitmap converter using PyMuPDF (fitz)."""
+ 
+ from PIL import Image
+-import fitz  # PyMuPDF
++import pymupdf as fitz  # PyMuPDF (the `fitz` alias module is deprecated in PyMuPDF 2.x)
+ 
+ 
+ class PDFConverter:

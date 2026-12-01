@@ -39,15 +39,21 @@ RUN pip install --no-cache-dir --require-hashes -r /tmp/requirements.lock
 # xtctool/core/xtc.py (56-byte header with a chapterOffset field, matching
 # what the real Xteink X3 firmware requires to recognize chapters) and wires
 # a config [[chapters]] array through cli/convert.py's write_xtc() into it.
-# Applies independently of xtctool-packbits.patch (different files); order
-# between the two `git apply` calls does not matter.
+# xtctool-pymupdf.patch: build-time compatibility patch (see the patch header).
+# Changes `import fitz` to `import pymupdf as fitz` in xtctool/utils/pdf.py,
+# because PyMuPDF 2.x only keeps `fitz` as a deprecated alias that warns on
+# import.
+# The three patches touch different files; the order of the `git apply`
+# calls does not matter.
 COPY xtctool-packbits.patch /tmp/xtctool-packbits.patch
 COPY xtctool-chapters.patch /tmp/xtctool-chapters.patch
+COPY xtctool-pymupdf.patch /tmp/xtctool-pymupdf.patch
 RUN git clone https://github.com/chazeon/xtctool.git /opt/xtctool \
     && git -C /opt/xtctool checkout d7bff34ff835889e158ca8ff2253de06a3e825cf \
     && sed -i '/force-include/,+1d' /opt/xtctool/pyproject.toml \
     && git -C /opt/xtctool apply --stat --apply /tmp/xtctool-packbits.patch \
     && git -C /opt/xtctool apply --stat --apply /tmp/xtctool-chapters.patch \
+    && git -C /opt/xtctool apply --stat --apply /tmp/xtctool-pymupdf.patch \
     && pip install --no-cache-dir --no-deps "/opt/xtctool[performance,markdown]"
 
 # --- runtime: slim image without git or the source checkout ---------------

@@ -13,6 +13,8 @@ worker-configuration.d.ts
 # （稼働コミットの表示用）ため、dist ごと ignore される。
 frontend/node_modules/
 frontend/dist/
+# svelte-check --tsgo（frontend の npm run check）が作る増分キャッシュ
+frontend/.svelte-check/
 
 .venv/
 __pycache__/

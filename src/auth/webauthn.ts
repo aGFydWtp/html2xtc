@@ -9,7 +9,6 @@ import {
 } from "@simplewebauthn/server";
 import type {
   AuthenticationResponseJSON,
-  AuthenticatorTransportFuture,
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
   RegistrationResponseJSON,
@@ -169,8 +168,8 @@ export interface StartRegistrationParams {
 const REGISTRATION_TIMEOUT_MS = 60_000;
 
 function toExcludeCredentials(
-  credentials: { credentialId: string; transports: AuthenticatorTransportFuture[] | null }[],
-): { id: string; transports?: AuthenticatorTransportFuture[] }[] {
+  credentials: { credentialId: string; transports: string[] | null }[],
+): { id: string; transports?: string[] }[] {
   return credentials.map((cred) => ({
     id: cred.credentialId,
     ...(cred.transports !== null ? { transports: cred.transports } : {}),
@@ -212,7 +211,7 @@ export async function startRegistration(
    */
   let userName: string;
   let metadata: RegistrationChallengeMetadata;
-  let excludeCredentials: { id: string; transports?: AuthenticatorTransportFuture[] }[] = [];
+  let excludeCredentials: { id: string; transports?: string[] }[] = [];
 
   if (params.existingAccount !== undefined) {
     const account = params.existingAccount;
@@ -292,7 +291,7 @@ export async function startRegistration(
     // @simplewebauthn's Uint8Array_ = ReturnType<Uint8Array['slice']>) —
     // TextEncoder().encode() alone types as Uint8Array<ArrayBufferLike>.
     userID: new TextEncoder().encode(userId).slice(),
-    // Pass the DECODED bytes, not the base64url string: @simplewebauthn v13
+    // Pass the DECODED bytes, not the base64url string: @simplewebauthn (v13+)
     // UTF-8-encodes string challenges and re-encodes them, so the value the
     // browser echoes back in clientDataJSON.challenge would be a
     // double-encoded string that no longer hashes to the stored

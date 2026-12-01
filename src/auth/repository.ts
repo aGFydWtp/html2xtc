@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 aGFydWtp
 
-import type { AuthenticatorTransportFuture } from "@simplewebauthn/server";
 import type { Account } from "./sessions";
 
 /**
@@ -50,7 +49,8 @@ export interface CredentialRecord {
   credentialId: string;
   publicKey: Uint8Array;
   signCount: number;
-  transports: AuthenticatorTransportFuture[] | null;
+  /** Transport hints as the browser reported them (@simplewebauthn 14+ types these as plain strings; stored values may include ones newer or older than its AuthenticatorTransport union). */
+  transports: string[] | null;
   deviceType: string | null;
   backedUp: boolean;
   createdAt: string;
@@ -79,7 +79,7 @@ function fromCredentialRow(row: CredentialRow): CredentialRecord {
     signCount: row.sign_count,
     transports:
       row.transports_json !== null
-        ? (JSON.parse(row.transports_json) as AuthenticatorTransportFuture[])
+        ? (JSON.parse(row.transports_json) as string[])
         : null,
     deviceType: row.device_type,
     backedUp: row.backed_up !== 0,
@@ -99,7 +99,7 @@ export interface NewCredential {
   credentialId: string;
   publicKey: Uint8Array;
   signCount: number;
-  transports: AuthenticatorTransportFuture[] | null;
+  transports: string[] | null;
   deviceType: string | null;
   backedUp: boolean;
   createdAt: string;

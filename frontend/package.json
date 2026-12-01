@@ -13,7 +13,6 @@
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.0.0",
-    "@types/markdown-it": "14.1.2",
     "@types/node": "^26.1.1",
     "svelte": "^5.0.0",
     "svelte-check": "^4.1.0",
@@ -25,7 +24,7 @@
     "@simplewebauthn/browser": "^13.3.0",
     "encoding-japanese": "2.4.0",
     "esp-web-tools": "^10.4.0",
-    "markdown-it": "14.3.3",
+    "markdown-it": "15.0.3",
     "pdfjs-dist": "^6.1.200"
   },
   "overrides": {
